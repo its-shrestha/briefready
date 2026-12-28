@@ -76,3 +76,30 @@ function createResultCard({ badgeText, badgeClass, title, detail, quote }) {
   return card;
 }
 
+// preset buttons
+
+document.querySelectorAll('.preset-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const key = btn.getAttribute('data-preset');
+    rawInput.value = PRESETS[key] || '';
+    pinnedPreview.textContent = rawInput.value;
+    pinnedPreviewWrap.classList.remove('d-none');
+    hideAlert();
+  });
+});
+
+clearBtn.addEventListener('click', () => {
+  rawInput.value = '';
+  pinnedPreview.textContent = '';
+  pinnedPreviewWrap.classList.add('d-none');
+  hideAlert();
+  clearElement(confirmedList);
+  clearElement(unclearList);
+  clearElement(missingList);
+  confirmedCount.textContent = '0';
+  unclearCount.textContent = '0';
+  missingCount.textContent = '0';
+  briefSummary.value = '';
+  clientQuestions.value = '';
+});
+
