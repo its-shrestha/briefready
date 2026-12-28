@@ -1,0 +1,18 @@
+.pinned-pane {
+  top: 1rem;
+}
+
+.white-space-pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.quote-box {
+  border-left: 3px solid #6c757d;
+  background-color: #f8f9fa;
+  padding: 0.35rem 0.6rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.8rem;
+}

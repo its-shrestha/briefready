@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BriefReady — Quote-Backed Project Brief Review</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-light">
+  <nav class="navbar navbar-dark bg-dark px-3 py-2 shadow-sm">
+    <div class="container-fluid">
+      <span class="navbar-brand fw-semibold mb-0">
+        BriefReady
+      </span>
+      <span class="text-light small opacity-75">
+        No invented requirements. Every confirmed fact is quote-backed.
+      </span>
+    </div>
+  </nav>
+
+  <main class="container-fluid py-3 px-3 px-md-4">
+    <div class="row g-3 align-items-start">
+      <!-- LEFT PANE: Pinned raw client message + presets -->
+      <section class="col-12 col-lg-5">
+        <div class="card shadow-sm sticky-lg-top pinned-pane">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h2 class="h6 fw-bold mb-0">Raw Client Request</h2>
+              <button id="clearBtn" class="btn btn-sm btn-outline-secondary" type="button">
+                Clear
+              </button>
+            </div>
+
+            <div class="mb-2">
+              <span class="small text-muted d-block mb-1">Load a sample messy request:</span>
+              <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-sm btn-outline-primary preset-btn" data-preset="portfolio" type="button">
+                  Portfolio Site
+                </button>
+                <button class="btn btn-sm btn-outline-primary preset-btn" data-preset="club" type="button">
+                  Club Landing Page
+                </button>
+                <button class="btn btn-sm btn-outline-primary preset-btn" data-preset="dashboard" type="button">
+                  Task Dashboard
+                </button>
+              </div>
+            </div>
+
+            <textarea
+              id="rawInput"
+              class="form-control font-monospace small mb-3"
+              rows="8"
+              placeholder="Paste a messy request here..."
+            ></textarea>
+
+            <div class="d-grid gap-2">
+              <button id="analyzeBtn" class="btn btn-dark fw-semibold" type="button">
+                Analyze Request
+              </button>
+            </div>
+
+            <div id="statusAlert" class="alert alert-warning py-2 px-3 small mt-3 mb-0 d-none" role="alert"></div>
+
+            <!-- Pinned verbatim preview (safe textContent rendering) -->
+            <div id="pinnedPreviewWrap" class="mt-3 pt-3 border-top d-none">
+              <div class="small fw-semibold text-muted mb-1">Pinned Original Wording</div>
+              <pre id="pinnedPreview" class="bg-body-secondary p-2 rounded small mb-0 white-space-pre"></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANE: Tabbed review output -->
+      <section class="col-12 col-lg-7">
+        <div class="card shadow-sm">
+          <div class="card-header bg-white pb-0 border-bottom-0">
+            <ul class="nav nav-tabs card-header-tabs" id="reviewTabs" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="confirmed-tab" data-bs-toggle="tab" data-bs-target="#confirmed-pane" type="button" role="tab">
+                  Confirmed <span id="confirmedCount" class="badge bg-success ms-1">0</span>
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link" id="unclear-tab" data-bs-toggle="tab" data-bs-target="#unclear-pane" type="button" role="tab">
+                  Unclear <span id="unclearCount" class="badge bg-warning text-dark ms-1">0</span>
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link" id="missing-tab" data-bs-toggle="tab" data-bs-target="#missing-pane" type="button" role="tab">
+                  Missing <span id="missingCount" class="badge bg-danger ms-1">0</span>
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link" id="brief-tab" data-bs-toggle="tab" data-bs-target="#brief-pane" type="button" role="tab">
+                  Editable Brief & Questions
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <div class="card-body">
+            <div class="tab-content" id="reviewTabContent">
+              <!-- Confirmed -->
+              <div class="tab-pane fade show active" id="confirmed-pane" role="tabpanel">
+                <div id="confirmedList" class="vstack gap-2">
+                  <p class="text-muted small mb-0">
+                    Load a preset or paste a request and click <strong>Analyze Request</strong> to see quote-verified items here.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Unclear -->
+              <div class="tab-pane fade" id="unclear-pane" role="tabpanel">
+                <div id="unclearList" class="vstack gap-2">
+                  <p class="text-muted small mb-0">
+                    Vague or subjective wording (like "modern", "clean", "ASAP") will be flagged here with verbatim quotes.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Missing -->
+              <div class="tab-pane fade" id="missing-pane" role="tabpanel">
+                <div id="missingList" class="vstack gap-2">
+                  <p class="text-muted small mb-0">
+                    Omitted decisions (page count, content ownership, budget, deadline, hosting) will appear here.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Editable Brief & Questions -->
+              <div class="tab-pane fade" id="brief-pane" role="tabpanel">
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label for="briefSummary" class="form-label fw-semibold small mb-0">Project Brief Draft (Editable)</label>
+                    <button id="copyBriefBtn" class="btn btn-sm btn-outline-dark" type="button">
+                      Copy Brief
+                    </button>
+                  </div>
+                  <textarea id="briefSummary" class="form-control small" rows="6" placeholder="Unresolved items stay marked 'To be confirmed'."></textarea>
+                </div>
+
+                <div>
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label for="clientQuestions" class="form-label fw-semibold small mb-0">Prioritized Client Questions</label>
+                    <button id="copyQuestionsBtn" class="btn btn-sm btn-outline-dark" type="button">
+                      Copy Questions
+                    </button>
+                  </div>
+                  <textarea id="clientQuestions" class="form-control small" rows="5" placeholder="Client questions will appear here..."></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
