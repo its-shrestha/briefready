@@ -65,3 +65,113 @@ function verifyExtraction(rawRequest, draft) {
     },
   };
 }
+
+const VAGUE_TERMS = [
+  'modern',
+  'clean',
+  'simple',
+  'nice',
+  'asap',
+  'quickly',
+  'soon',
+  'better',
+  'easy to use',
+  'not too complicated',
+];
+
+function localAnalyze(rawRequest) {
+  const lower = rawRequest.toLowerCase();
+  const confirmed = [];
+  const unclear = [];
+  const missing = [];
+  const questions = [];
+
+  const clauses = rawRequest
+    .split(/[.!?\n]+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 8);
+
+  if (clauses.length > 0) {
+    confirmed.push({
+      label: 'Core request stated',
+      detail: clauses[0],
+      quote: clauses[0],
+    });
+  }
+
+  // Flag vague wording verbatim
+  for (const term of VAGUE_TERMS) {
+    const idx = lower.indexOf(term);
+    if (idx !== -1) {
+      const exactPhrase = rawRequest.slice(idx, idx + term.length);
+      unclear.push({
+        label: `Vague term: "${exactPhrase}"`,
+        detail: `The phrase "${exactPhrase}" is subjective and needs a concrete definition before scoping.`,
+        quote: exactPhrase,
+      });
+    }
+  }
+
+  const checks = [
+    {
+      key: ['page', 'pages', 'screen', 'section'],
+      label: 'Page / screen count',
+      detail: 'No exact page or screen list is specified.',
+      question: 'Exactly which pages or screens should be included in v1?',
+    },
+    {
+      key: ['copy', 'content', 'image', 'photo', 'asset', 'logo'],
+      label: 'Content & asset ownership',
+      detail: 'It is unclear who will provide final copy, images, or brand assets.',
+      question: 'Will you be supplying the final text, images, and brand assets, or do you need placeholders/help creating them?',
+    },
+    {
+      key: ['budget', 'price', 'cost', '$', '₹', 'rs'],
+      label: 'Budget',
+      detail: 'No budget or cost ceiling is stated.',
+      question: 'Do you have a target budget range for this project?',
+    },
+    {
+      key: ['deadline', 'by ', 'launch', 'date', 'friday', 'monday'],
+      label: 'Target deadline',
+      detail: 'No specific delivery date is confirmed.',
+      question: 'What is the exact target date you need this delivered or live by?',
+    },
+    {
+      key: ['host', 'domain', 'deploy', 'server', 'email', 'smtp'],
+      label: 'Hosting / technical setup',
+      detail: 'Hosting, domain, or backend delivery setup is not defined.',
+      question: 'Do you already have a domain/hosting setup, and where should any form submissions or data go?',
+    },
+  ];
+
+  for (const check of checks) {
+    const found = check.key.some((kw) => lower.includes(kw));
+    if (!found) {
+      missing.push({ label: check.label, detail: check.detail });
+      questions.push(check.question);
+    }
+  }
+
+  if (lower.includes('contact form')) {
+    missing.push({
+      label: 'Contact form destination',
+      detail: 'The request mentions a contact form but does not specify where submissions should be sent.',
+    });
+    questions.push('Where should contact form submissions be delivered (e.g., an email address, spreadsheet, or backend)?');
+  }
+
+  return {
+    confirmed,
+    unclear,
+    missing,
+    questions: questions.slice(0, 6),
+    brief: {
+      summary: clauses[0] || 'To be confirmed',
+      deliverables: confirmed.map((c) => `${c.detail} [Verified]`),
+      timeline: 'To be confirmed',
+      budget: 'To be confirmed',
+      contentOwner: 'To be confirmed',
+    },
+  };
+}
