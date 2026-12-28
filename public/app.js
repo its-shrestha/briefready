@@ -143,3 +143,85 @@ analyzeBtn.addEventListener('click', async () => {
   }
 });
 
+function renderResults(data) {
+  const confirmed = data.confirmed || [];
+  const unclear = data.unclear || [];
+  const missing = data.missing || [];
+
+  confirmedCount.textContent = String(confirmed.length);
+  unclearCount.textContent = String(unclear.length);
+  missingCount.textContent = String(missing.length);
+
+  clearElement(confirmedList);
+  confirmed.forEach((item) => {
+    confirmedList.appendChild(
+      createResultCard({
+        badgeText: 'Confirmed',
+        badgeClass: 'bg-success',
+        title: item.label,
+        detail: item.detail,
+        quote: item.quote,
+      })
+    );
+  });
+
+  clearElement(unclearList);
+  unclear.forEach((item) => {
+    unclearList.appendChild(
+      createResultCard({
+        badgeText: 'Unclear',
+        badgeClass: 'bg-warning text-dark',
+        title: item.label,
+        detail: item.detail,
+        quote: item.quote,
+      })
+    );
+  });
+
+  clearElement(missingList);
+  missing.forEach((item) => {
+    missingList.appendChild(
+      createResultCard({
+        badgeText: 'Missing',
+        badgeClass: 'bg-danger',
+        title: item.label,
+        detail: item.detail,
+      })
+    );
+  });
+
+  const b = data.brief || {};
+  briefSummary.value = [
+    `Summary: ${b.summary || 'To be confirmed'}`,
+    `Timeline: ${b.timeline || 'To be confirmed'}`,
+    `Budget: ${b.budget || 'To be confirmed'}`,
+    `Content Owner: ${b.contentOwner || 'To be confirmed'}`,
+    '',
+    'Confirmed Deliverables:',
+    ...(b.deliverables && b.deliverables.length
+      ? b.deliverables.map((d) => `- ${d}`)
+      : ['- To be confirmed']),
+  ].join('\n');
+
+  clientQuestions.value = (data.questions || [])
+    .map((q, i) => `${i + 1}. ${q}`)
+    .join('\n');
+}
+
+async function copyText(el, btn, defaultLabel) {
+  if (!el.value.trim()) return;
+  try {
+    await navigator.clipboard.writeText(el.value);
+    btn.textContent = 'Copied!';
+    setTimeout(() => {
+      btn.textContent = defaultLabel;
+    }, 1500);
+  } catch {
+    showAlert('Could not copy automatically! Select the text and press Ctrl+C.');
+  }
+}
+
+copyBriefBtn.addEventListener('click', () => copyText(briefSummary, copyBriefBtn, 'Copy Brief'));
+copyQuestionsBtn.addEventListener('click', () =>
+  copyText(clientQuestions, copyQuestionsBtn, 'Copy Questions')
+);
