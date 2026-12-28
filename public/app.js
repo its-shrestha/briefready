@@ -103,3 +103,43 @@ clearBtn.addEventListener('click', () => {
   clientQuestions.value = '';
 });
 
+// sending the input
+
+analyzeBtn.addEventListener('click', async () => {
+  const text = rawInput.value.trim();
+  if (!text) {
+    showAlert('Please paste a client project request or click a preset first.');
+    return;
+  }
+
+  hideAlert();
+  pinnedPreview.textContent = text;
+  pinnedPreviewWrap.classList.remove('d-none');
+
+  analyzeBtn.disabled = true;
+  analyzeBtn.textContent = 'Analyzing...';
+
+  try {
+    const res = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ request: text }),
+    });
+
+    if (!res.ok) {
+      throw new Error('Analysis endpoint not connected.');
+    }
+
+    const data = await res.json();
+    renderResults(data);
+  } catch (err) {
+    showAlert(
+      'UI is ready but there was an error connecting to the backend.',
+      'info'
+    );
+  } finally {
+    analyzeBtn.disabled = false;
+    analyzeBtn.textContent = 'Analyze Request';
+  }
+});
+
