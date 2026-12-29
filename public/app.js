@@ -42,16 +42,24 @@ function clearElement(el) {
   while (el.firstChild) el.removeChild(el.firstChild);
 }
 
-function createResultCard({ badgeText, badgeClass, title, detail, quote }) {
+// Safe DOM builder — uses textContent only to prevent XSS
+function createResultCard({ badgeText, badgeClass, title, detail, quote, downgraded = false }) {
   const card = document.createElement('div');
   card.className = 'border rounded p-2 bg-white';
 
   const header = document.createElement('div');
-  header.className = 'd-flex align-items-center gap-2 mb-1';
+  header.className = 'd-flex flex-wrap align-items-center gap-2 mb-1';
 
   const badge = document.createElement('span');
   badge.className = `badge ${badgeClass}`;
   badge.textContent = badgeText;
+
+  if (downgraded) {
+    const guardBadge = document.createElement('span');
+    guardBadge.className = 'badge text-bg-dark';
+    guardBadge.textContent = 'Auto-downgraded: quote not found';
+    header.appendChild(guardBadge);
+  }
 
   const heading = document.createElement('span');
   heading.className = 'fw-semibold small';
@@ -174,6 +182,7 @@ function renderResults(data) {
         title: item.label,
         detail: item.detail,
         quote: item.quote,
+        downgraded: item.verified === false,
       })
     );
   });
