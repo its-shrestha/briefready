@@ -29,7 +29,7 @@ Stateless client-request scoping assistant for Round 2 of **BuildX HackTheFuture
 | :--- | :--- | :--- | :--- |
 | **Club Landing Page** preset | `local-fallback` | 1 confirmed core quote; 1 unclear (`"better"`); 4 missing items; 4 questions; `timeline: "To be confirmed"` | Pass |
 | **Portfolio Site** preset | `local-fallback` | Core quote confirmed; 4 unclear vague terms; 6 missing items; 6 questions; `timeline: "To be confirmed"` | Pass |
-| **Task Dashboard** preset | `local-fallback` | 1 confirmed core quote (`"Make a dashboard for my team to track tasks"`); 4 missing items; 4 questions; no invented auth/Kanban | Pass |
+| **Task Dashboard** preset | `local-fallback` | 1 confirmed core quote (`"Make a dashboard for my team to track tasks"`); 1 unclear vague term; 7 missing items;  questions; no invented auth/Kanban | Pass |
 | **XSS payload** (`<img src=x onerror=alert(1)>`) | `local-fallback` / UI | no `alert(1)` and literal text in Pinned Original Wording | Pass |
 
 ## Known Limitations & Trade-offs
