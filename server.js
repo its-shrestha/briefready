@@ -219,6 +219,7 @@ CRITICAL RULES:
   const response = await fetch(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    signal: AbortSignal.timeout(25000), // 10s cap before falling back to localAnalyze()
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: systemPrompt }] },
       contents: [{ role: 'user', parts: [{ text: rawRequest }] }],
