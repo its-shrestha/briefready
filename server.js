@@ -161,6 +161,19 @@ function localAnalyze(rawRequest) {
     questions.push('Where should contact form submissions be delivered (e.g., an email address, spreadsheet, or backend)?');
   }
 
+  if (/\b(dashboard|team|everyone)\b/i.test(rawRequest)) {
+    missing.push(
+      { label: 'User roles & permissions', detail: 'Unclear whether all team members have equal access or need admin/editor/viewer roles.' },
+      { label: 'Login / authentication method', detail: 'No sign-in method (email/password, SSO, invite-only) is specified.' },
+      { label: 'Real-time vs. manual refresh', detail: 'Unclear if "see updates" requires live real-time syncing or manual page refreshes.' }
+    );
+    questions.push(
+      'Do all team members get the same access, or do you need separate roles (e.g., admin, editor, viewer)?',
+      'How should users sign in (email/password, SSO, invite link, or no login)?',
+      'Do updates need to appear in real time, or is manual page refresh okay?'
+    );
+  }
+
   return {
     confirmed,
     unclear,
