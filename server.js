@@ -175,3 +175,96 @@ function localAnalyze(rawRequest) {
     },
   };
 }
+
+// LLM Calls
+async function callGemini(rawRequest) {
+  const apiKey = process.env.LLM_API_KEY;
+  const model = process.env.LLM_MODEL || 'gemini-3.8-flash';
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+  const systemPrompt = `You are BriefReady, a strict project-scoping extractor.
+Analyze the user's raw client project request and return ONLY valid JSON matching this exact shape:
+{
+  "confirmed": [{ "label": "string", "detail": "string", "quote": "exact verbatim substring from the request" }],
+  "unclear": [{ "label": "string", "detail": "string", "quote": "exact vague phrase from the request" }],
+  "missing": [{ "label": "string", "detail": "string" }],
+  "questions": ["short, polite, prioritized question for the client"],
+  "brief": {
+    "summary": "string (only confirmed facts, or 'To be confirmed')",
+    "deliverables": ["string"],
+    "timeline": "string (or 'To be confirmed')",
+    "budget": "string (or 'To be confirmed')",
+    "contentOwner": "string (or 'To be confirmed')"
+  }
+}
+CRITICAL RULES:
+- Never invent features, page counts, tech stacks, or timelines not explicitly stated.
+- Every "confirmed" item MUST include an exact verbatim substring from the client's message in "quote".
+- Flag vague wording (e.g., "modern", "clean", "ASAP", "simple", "easy to use") under "unclear".
+- Mark missing critical decisions (page count, copy/assets, hosting, budget, deadline, definition of done) under "missing".`;
+
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      contents: [{ role: 'user', parts: [{ text: rawRequest }] }],
+      generationConfig: {
+        responseMimeType: 'application/json',
+        temperature: 0.1,
+      },
+    }),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Gemini API ${response.status}: ${errText}`);
+  }
+
+  const payload = await response.json();
+  const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+  return JSON.parse(rawText);
+}
+
+
+// API routes ---
+app.post('/api/analyze', async (req, res) => {
+  try {
+    const rawRequest = String(req.body?.request || '').trim();
+    if (!rawRequest) {
+      return res.status(400).json({ error: 'Please paste a client project request first.' });
+    }
+
+    let draft;
+    let mode = 'local-demo';
+
+    if (process.env.LLM_API_KEY) {
+      try {
+        draft = await callGemini(rawRequest);
+        mode = 'gemini-live';
+      } catch (llmErr) {
+        console.warn('Gemini call failed, falling back to local analyzer:', llmErr.message);
+        draft = localAnalyze(rawRequest);
+        mode = 'local-fallback';
+      }
+    } else {
+      draft = localAnalyze(rawRequest);
+    }
+
+    const verifiedResult = verifyExtraction(rawRequest, draft);
+    verifiedResult.meta.mode = mode;
+
+    res.json(verifiedResult);
+  } catch (err) {
+    console.error('Analyze error:', err);
+    res.status(500).json({ error: 'Something went wrong while analyzing the request.' });
+  }
+});
+
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok' });
+});
+
+app.listen(PORT, () => {
+  console.log(`BriefReady running at http://localhost:${PORT}`);
+});
