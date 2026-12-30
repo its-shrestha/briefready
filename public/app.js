@@ -125,7 +125,7 @@ analyzeBtn.addEventListener('click', async () => {
   pinnedPreviewWrap.classList.remove('d-none');
 
   analyzeBtn.disabled = true;
-  analyzeBtn.textContent = 'Analyzing...';
+  analyzeBtn.textContent = 'Analyzing... (this may take up to 30 seconds)';
 
   try {
     const res = await fetch('/api/analyze', {
